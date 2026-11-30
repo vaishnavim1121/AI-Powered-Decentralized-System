@@ -49,7 +49,7 @@ async function checkUrlWithSignals(url, signals = {}) {
 
     // FIX: Add a 10-second timeout to prevent hanging if Render is asleep
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     const response = await fetch(`${API_URL}/threat/check`, {
       method: 'POST',
