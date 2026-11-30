@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom'; // Added Link
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import api from '../services/api';
@@ -103,6 +103,22 @@ const Auth = () => {
         }} />
 
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '24px', width: '100%' }}>
+          
+          {/* NEW BACK TO HOME LINK */}
+          <Link to="/" style={{
+            color: 'rgba(245, 240, 235, 0.6)',
+            textDecoration: 'none',
+            fontSize: '14px',
+            fontWeight: '500',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            transition: 'color 0.2s',
+            marginBottom: '8px'
+          }} onMouseEnter={e => e.target.style.color = '#f5f0eb'} onMouseLeave={e => e.target.style.color = 'rgba(245, 240, 235, 0.6)'}>
+            ← Back to Home
+          </Link>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{
               fontFamily: 'var(--font-heading)',
