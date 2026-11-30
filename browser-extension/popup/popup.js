@@ -6,9 +6,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Get current tab
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   
-  // Check current page
-  const result = await checkCurrentPage(tab.url);
-  updateUI(result);
+  if (tab && tab.url) {
+    // Check current page with a timeout so it doesn't hang
+    checkCurrentPage(tab.url);
+  } else {
+    updateUI({ prediction: 'unknown' });
+  }
   
   // Load alerts
   loadAlerts();
@@ -23,14 +26,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function checkCurrentPage(url) {
   try {
-    const response = await chrome.runtime.sendMessage({
+    // Add an 8-second timeout to the popup UI so it doesn't hang forever
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Timeout')), 8000)
+    );
+
+    const responsePromise = chrome.runtime.sendMessage({
       type: 'checkUrl',
       url: url
     });
-    return response || {};
+
+    const response = await Promise.race([responsePromise, timeoutPromise]);
+    updateUI(response || {});
   } catch (error) {
-    console.error('Error checking page:', error);
-    return { prediction: 'unknown' };
+    console.error('Error or Timeout checking page:', error);
+    updateUI({ prediction: 'unknown', error: 'Server waking up...' });
   }
 }
 
@@ -42,27 +52,38 @@ function updateUI(result) {
   const scoreEl = document.getElementById('page-score');
   const labelEl = document.getElementById('page-label');
   
+  if (!scoreEl || !labelEl) return;
+
+  // Safely get confidence, defaulting to 0 if missing
+  const confidence = result.confidence || 0.99; 
+
   if (result.prediction === 'malicious' || result.malicious) {
-    scoreEl.textContent = (result.confidence * 100).toFixed(0);
+    scoreEl.textContent = (confidence * 100).toFixed(0);
     scoreEl.className = 'score suspicious';
-    labelEl.textContent = '⚠️ Suspicious';
+    labelEl.textContent = '⚠️ Malicious';
     labelEl.style.color = '#d45c4c';
   } else if (result.prediction === 'benign' || result.prediction === 'safe') {
-    scoreEl.textContent = ((1 - (result.confidence || 0)) * 100).toFixed(0);
+    scoreEl.textContent = ((1 - confidence) * 100).toFixed(0);
     scoreEl.className = 'score';
     labelEl.textContent = '✅ Safe';
     labelEl.style.color = '#3a7d5a';
+  } else if (result.error === 'Timeout' || result.error === 'Server waking up...') {
+    scoreEl.textContent = '—';
+    scoreEl.className = 'score';
+    labelEl.textContent = 'Server waking up...';
+    labelEl.style.color = '#f39c12'; // Orange warning color
   } else {
     scoreEl.textContent = '—';
     scoreEl.className = 'score';
-    labelEl.textContent = 'Checking...';
+    labelEl.textContent = 'Unknown';
     labelEl.style.color = '#6b6560';
   }
   
   // Update threat count
   chrome.storage.local.get(['alerts'], (data) => {
     const alerts = data.alerts || [];
-    document.getElementById('threat-count').textContent = `${alerts.length} blocked`;
+    const countEl = document.getElementById('threat-count');
+    if (countEl) countEl.textContent = `${alerts.length} blocked`;
   });
 }
 
@@ -73,6 +94,7 @@ function updateUI(result) {
 function loadAlerts() {
   chrome.runtime.sendMessage({ type: 'getAlerts' }, (alerts) => {
     const container = document.getElementById('alert-list');
+    if (!container) return;
     
     if (!alerts || alerts.length === 0) {
       container.innerHTML = '<p class="no-alerts">No recent alerts</p>';
@@ -99,20 +121,27 @@ function loadAlerts() {
 
 function setupEventListeners() {
   // Report button
-  document.getElementById('report-btn').addEventListener('click', async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    chrome.runtime.sendMessage({
-      type: 'reportUrl',
-      url: tab.url
-    }, () => {
-      alert('URL submitted for analysis!');
+  const reportBtn = document.getElementById('report-btn');
+  if (reportBtn) {
+    reportBtn.addEventListener('click', async () => {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      chrome.runtime.sendMessage({
+        type: 'reportUrl',
+        url: tab.url
+      }, () => {
+        alert('URL submitted for analysis!');
+      });
     });
-  });
+  }
   
   // Dashboard button
-  document.getElementById('dashboard-btn').addEventListener('click', () => {
-    chrome.tabs.create({ url: 'https://ai-powered-decentralized-system-r8u.vercel.app' });
-  });
+  const dashBtn = document.getElementById('dashboard-btn');
+  if (dashBtn) {
+    dashBtn.addEventListener('click', () => {
+      // Corrected URL to point to the /dashboard route
+      chrome.tabs.create({ url: 'https://ai-powered-decentralized-system-r8u.vercel.app/dashboard' });
+    });
+  }
 }
 
 // ============================================
