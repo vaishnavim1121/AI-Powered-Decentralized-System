@@ -23,7 +23,7 @@ from ai_module.src.virustotal import lookup_url as vt_lookup, is_available as vt
 from blockchain.src.web3_interface import BlockchainInterface
 
 # ═══════════════════════════════════════════
-# APP INITIALIZATION (Must happen first)
+# APP INITIALIZATION
 # ═══════════════════════════════════════════
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -106,6 +106,16 @@ def categorize_threat(url):
         hostname = parsed.hostname or ''
     except:
         hostname = ''
+        
+    # ═══ TRUSTED DEVELOPER INFRASTRUCTURE ═══
+    # Prevents our own Vercel frontend or Render backend from being flagged
+    if 'vercel.app' in hostname or 'onrender.com' in hostname or 'localhost' in hostname:
+        return {
+            'type': 'Safe Developer Infrastructure',
+            'risk': 'low',
+            'reason': 'URL belongs to a trusted deployment platform',
+            'what_it_does': 'Hosts legitimate web applications and APIs'
+        }
     
     if any(hostname == s or hostname.endswith('.' + s) for s in URL_SHORTENERS):
         return {
