@@ -2,7 +2,7 @@
 // ADCTIN Browser Extension - Background Service
 // ============================================
 
-const API_URL = 'https://ai-powered-decentralized-system.onrender.com';
+const API_URL = 'https://ai-powered-decentralized-system.onrender.com'; // Your Render URL
 const CACHE_DURATION = 5 * 60 * 1000;
 const NAVIGATION_THROTTLE_MS = 1500;
 
@@ -14,6 +14,7 @@ const TRUSTED_DOMAINS = [
 
 const threatCache = new Map();
 let lastNavigationCheck = 0;
+let isInitialized = false; // FIX: Prevent duplicate listeners
 
 function isTrusted(url) {
   try {
@@ -25,7 +26,7 @@ function isTrusted(url) {
 }
 
 // ============================================
-// URL Checking (with intent signals)
+// URL Checking (with timeout and intent signals)
 // ============================================
 
 async function checkUrlWithSignals(url, signals = {}) {
@@ -38,13 +39,7 @@ async function checkUrlWithSignals(url, signals = {}) {
   }
 
   if (isTrusted(url)) {
-    const safeResult = {
-      prediction: 'benign',
-      malicious: false,
-      confidence: 0.99,
-      trusted: true,
-      url
-    };
+    const safeResult = { prediction: 'benign', malicious: false, confidence: 0.99, trusted: true, url };
     threatCache.set(cacheKey, { data: safeResult, timestamp: Date.now() });
     return safeResult;
   }
@@ -52,26 +47,28 @@ async function checkUrlWithSignals(url, signals = {}) {
   try {
     console.log('🔒 ADCTIN: Fetching backend for:', url.substring(0, 60));
 
+    // FIX: Add a 10-second timeout to prevent hanging if Render is asleep
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     const response = await fetch(`${API_URL}/threat/check`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({ url, signals })
+      body: JSON.stringify({ url, signals }),
+      signal: controller.signal
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    clearTimeout(timeoutId);
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const data = await response.json();
     console.log('🔒 ADCTIN: Backend response received:', data.prediction);
 
-    threatCache.set(cacheKey, {
-      data: data,
-      timestamp: Date.now()
-    });
+    threatCache.set(cacheKey, { data: data, timestamp: Date.now() });
 
     if (data.malicious || data.prediction === 'malicious') {
       showNotification(url, data);
@@ -79,13 +76,12 @@ async function checkUrlWithSignals(url, signals = {}) {
 
     return data;
   } catch (error) {
+    if (error.name === 'AbortError') {
+      console.error('❌ ADCTIN: Backend timeout (Render waking up).');
+      return { prediction: 'unknown', malicious: false, error: 'Timeout' };
+    }
     console.error('❌ ADCTIN: Backend fetch failed:', error.message);
-    return {
-      error: error.message,
-      prediction: 'unknown',
-      malicious: false,
-      url
-    };
+    return { error: error.message, prediction: 'unknown', malicious: false, url };
   }
 }
 
@@ -119,6 +115,10 @@ function showNotification(url, data) {
 function saveAlert(alert) {
   chrome.storage.local.get(['alerts'], (result) => {
     const alerts = result.alerts || [];
+    // Prevent duplicate alerts for the exact same URL in a short time
+    if (alerts.length > 0 && alerts[0].url === alert.url && (new Date(alert.time) - new Date(alerts[0].time)) < 5000) {
+      return; 
+    }
     alerts.unshift(alert);
     chrome.storage.local.set({ alerts: alerts.slice(0, 100) });
   });
@@ -129,7 +129,9 @@ function saveAlert(alert) {
 // ============================================
 
 function initializeListeners() {
-  // Navigation listener (with throttle)
+  if (isInitialized) return; // FIX: Stop duplicate listeners
+  isInitialized = true;
+
   if (chrome.webNavigation && chrome.webNavigation.onCompleted) {
     chrome.webNavigation.onCompleted.addListener(async (details) => {
       if (details.frameId !== 0) return;
@@ -154,7 +156,6 @@ function initializeListeners() {
     });
   }
 
-  // Message handlers
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === 'checkUrl') {
       checkUrlWithSignals(request.url, {}).then(sendResponse);
@@ -210,7 +211,7 @@ chrome.runtime.onStartup.addListener(() => {
   initializeListeners();
 });
 
-initializeListeners();
+initializeListeners(); // Run immediately on wake
 
 setInterval(() => {
   const now = Date.now();
