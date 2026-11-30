@@ -59,7 +59,7 @@ const Landing = () => {
             letterSpacing: '0.5px'
           }}>v1.0</span>
         </div>
-        <div style={{ display: 'flex', gap: '32px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
           <Link to="/about" style={{
             color: '#2d2a24',
             fontSize: '14px',
@@ -76,6 +76,21 @@ const Landing = () => {
           }} onMouseEnter={e => e.target.style.color = '#c17f59'} onMouseLeave={e => e.target.style.color = '#2d2a24'}>
             Sign In
           </Link>
+          
+          {/* DOWNLOAD EXTENSION BUTTON */}
+          <a href="/adctin-extension.zip" download style={{
+            color: '#3a7d5a',
+            fontSize: '14px',
+            fontWeight: '600',
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            transition: 'color 0.2s'
+          }} onMouseEnter={e => e.target.style.color = '#2d6347'} onMouseLeave={e => e.target.style.color = '#3a7d5a'}>
+            ⬇️ Extension
+          </a>
+
           <Link to="/login" style={{
             background: '#1a1a2e',
             color: '#f5f0eb',
@@ -90,7 +105,7 @@ const Landing = () => {
         </div>
       </nav>
 
-      {/* Hero Section - Full Width */}
+      {/* Hero Section */}
       <section style={{
         padding: '80px 48px 60px',
         maxWidth: '1200px',
@@ -162,7 +177,7 @@ const Landing = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}
+              style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '16px' }}
             >
               <Link to="/login" style={{
                 background: '#1a1a2e',
@@ -178,7 +193,7 @@ const Landing = () => {
               <Link to="/about" style={{
                 border: '2px solid #e8e0d8',
                 color: '#2d2a24',
-                padding: '14px 36px',
+                padding: '12px 34px',
                 borderRadius: '6px',
                 fontSize: '16px',
                 fontWeight: '500',
@@ -187,6 +202,33 @@ const Landing = () => {
                 Learn How It Works
               </Link>
             </motion.div>
+            
+            {/* DOWNLOAD EXTENSION CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
+              <a href="/adctin-extension.zip" download style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: '#e4f5ed',
+                color: '#3a7d5a',
+                padding: '10px 20px',
+                borderRadius: '6px',
+                fontSize: '14px',
+                fontWeight: '600',
+                textDecoration: 'none',
+                transition: 'background 0.2s'
+              }} onMouseEnter={e => e.target.style.background = '#d0eadc'} onMouseLeave={e => e.target.style.background = '#e4f5ed'}>
+                ⬇️ Download Chrome Extension
+              </a>
+              <p style={{ fontSize: '11px', color: '#6b6560', marginTop: '8px' }}>
+                * Load unpacked via <code>chrome://extensions</code>
+              </p>
+            </motion.div>
+
           </div>
           
           <motion.div
