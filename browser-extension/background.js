@@ -192,7 +192,7 @@ function initializeListeners() {
 
   if (chrome.notifications && chrome.notifications.onClicked) {
     chrome.notifications.onClicked.addListener(() => {
-      chrome.tabs.create({ url: 'http://localhost:3000/dashboard' });
+      chrome.tabs.create({ url: 'https://ai-powered-decentralized-system-r8u.vercel.app' });
     });
   }
 }
