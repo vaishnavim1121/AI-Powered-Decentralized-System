@@ -289,8 +289,12 @@ def get_threats():
         "id": t.id,
         "prediction": t.prediction,
         "confidence": t.confidence,
+        "url": t.url,                        # Added
+        "file_hash": t.file_hash,            # Added
+        "blockchain_tx": t.blockchain_tx,    # Added
         "created_at": t.created_at.isoformat()
     } for t in threats])
+
 
 # ── Fetch single threat detail ──
 @app.route('/threats/<int:threat_id>', methods=['GET'])
