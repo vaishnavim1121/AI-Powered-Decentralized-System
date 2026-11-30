@@ -10,7 +10,7 @@ const TRUSTED_DOMAINS = [
   'google.com', 'youtube.com', 'youtu.be',
   'microsoft.com', 'apple.com', 'cloudflare.com',
   'mozilla.org', 'localhost',
-   'vercel.app', 'onrender.com'
+  'vercel.app', 'onrender.com'
 ];
 
 const threatCache = new Map();
