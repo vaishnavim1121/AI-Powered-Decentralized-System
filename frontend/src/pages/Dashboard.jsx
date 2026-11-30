@@ -185,9 +185,24 @@ function Dashboard() {
           <h1>🛡️ CTI Network</h1>
           <span style={{ fontSize: '14px', color: '#6b6560' }}>Dashboard</span>
         </div>
-        <div className="user-info">
+        <div className="user-info" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <span>👤 {localStorage.getItem('username') || 'User'}</span>
           <Link to="/about" className="nav-link">How it works</Link>
+          
+          {/* DOWNLOAD EXTENSION BUTTON */}
+          <a href="/adctin-extension.zip" download style={{
+            color: '#3a7d5a',
+            fontSize: '13px',
+            fontWeight: '600',
+            textDecoration: 'none',
+            background: '#e4f5ed',
+            padding: '6px 14px',
+            borderRadius: '6px',
+            transition: 'background 0.2s'
+          }} onMouseEnter={e => e.target.style.background = '#d0eadc'} onMouseLeave={e => e.target.style.background = '#e4f5ed'}>
+            ⬇️ Get Extension
+          </a>
+
           <button onClick={() => {
             localStorage.removeItem('token');
             localStorage.removeItem('username');
