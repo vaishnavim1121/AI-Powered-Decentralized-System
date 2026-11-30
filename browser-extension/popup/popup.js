@@ -111,7 +111,7 @@ function setupEventListeners() {
   
   // Dashboard button
   document.getElementById('dashboard-btn').addEventListener('click', () => {
-    chrome.tabs.create({ url: 'http://localhost:3000/dashboard' });
+    chrome.tabs.create({ url: 'https://ai-powered-decentralized-system-r8u.vercel.app' });
   });
 }
 
