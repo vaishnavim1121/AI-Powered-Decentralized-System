@@ -179,7 +179,6 @@ function Dashboard() {
 
   return (
     <div className="dashboard-container">
-      <NetworkField signals={threats} />
       <ToastContainer position="top-right" autoClose={3000} />
       
       <header className="dashboard-header">
@@ -240,6 +239,25 @@ function Dashboard() {
         </div>
       </div>
 
+      <section className="threat-graph-card" aria-labelledby="threat-graph-title">
+        <div className="threat-graph-heading">
+          <div>
+            <span className="instrument-kicker">NETWORK TOPOLOGY / LAST 30 SUBMISSIONS</span>
+            <h2 id="threat-graph-title">Threat field</h2>
+          </div>
+          <span className="graph-count"><i /> {Math.min(threats.length, 30)} NODES</span>
+        </div>
+        <div className="threat-graph">
+          <NetworkField signals={threats.slice(0, 30)} />
+          {threats.length === 0 && !loading && (
+            <p className="graph-empty">Threat submissions will appear here as network signals.</p>
+          )}
+          <div className="graph-axis-labels" aria-hidden="true">
+            <span>LINKS FOLLOW SUBMISSION ORDER · OLDEST → NEWEST</span>
+          </div>
+        </div>
+      </section>
+
       {submissionResult && (
         <div className="result-card">
           <div className="result-header">
@@ -288,8 +306,8 @@ function Dashboard() {
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={trendData.slice(-8)}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8e0d8" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} tickFormatter={(value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Bar dataKey="confidence" fill="#c17f59" name="Confidence %" radius={[4,4,0,0]} />
               </BarChart>

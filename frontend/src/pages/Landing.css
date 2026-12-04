@@ -63,7 +63,7 @@
   background-size: 70px 70px;
   mask-image: linear-gradient(90deg, transparent, #000 45%, #000);
 }
-.network-field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: auto; mix-blend-mode: screen; }
+.network-field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .88; pointer-events: auto; mix-blend-mode: screen; }
 .hero-copy { max-width: 600px; position: relative; z-index: 1; transform: translateZ(14px); translate: var(--copy-x, 0px) var(--copy-y, 0px); transition: translate .18s ease-out; }
 .eyebrow, .micro-label { display: inline-flex; align-items: center; gap: 10px; font: 9px var(--font-mono); letter-spacing: .16em; color: #9aadb2; }
 .status-dot, .live-tag i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: var(--signal); box-shadow: 0 0 12px rgba(166, 242, 210, .7); }
