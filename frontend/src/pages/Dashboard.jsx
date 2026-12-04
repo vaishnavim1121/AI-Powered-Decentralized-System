@@ -6,6 +6,7 @@ import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Ba
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { extractFeaturesFromUrl, extractFeaturesFromHash, extractFeaturesFromFile } from '../services/featureExtraction';
+import NetworkField from '../components/NetworkField';
 import '../components/Dashboard.css';
 
 function Dashboard() {
@@ -178,12 +179,21 @@ function Dashboard() {
 
   return (
     <div className="dashboard-container">
+      <NetworkField signals={threats} />
       <ToastContainer position="top-right" autoClose={3000} />
       
       <header className="dashboard-header">
         <div>
-          <h1>🛡️ CTI Network</h1>
-          <span style={{ fontSize: '14px', color: '#6b6560' }}>Dashboard</span>
+          <h1>ADCTIN <span className="dashboard-title-divider">/</span> THREAT MONITOR</h1>
+          <div className="dashboard-systemline">
+            <span className="system-live"><i /> LIVE THREAT FIELD</span>
+            <span>SUBMISSIONS = NODES / SIZE = CONFIDENCE</span>
+          </div>
+          <div className="threat-field-legend" role="group" aria-label="Threat field legend">
+            <span className="legend-benign"><i /> BENIGN</span>
+            <span className="legend-malicious"><i /> MALICIOUS</span>
+            <span>LINKED BY TIME</span>
+          </div>
         </div>
         <div className="user-info" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <span>👤 {localStorage.getItem('username') || 'User'}</span>
@@ -288,7 +298,7 @@ function Dashboard() {
 
           <div className="alerts-card">
             <div className="alerts-header">
-              <h3>🔔 Live alerts</h3>
+              <h3>Live alert stream</h3>
               <span className="polling-badge">polling every 5s</span>
             </div>
             {alerts.length === 0 ? (
@@ -365,7 +375,7 @@ function Dashboard() {
       </div>
 
       <div className="threats-card">
-        <h3>Recent threats</h3>
+        <h3>Recent submissions</h3>
         {loading ? (
           <p>Loading...</p>
         ) : (

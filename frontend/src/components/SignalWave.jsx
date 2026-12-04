@@ -26,7 +26,7 @@ const SignalWave = ({ data = [], height = 120, width = '100%', color = '#c17f59'
     ctx.clearRect(0, 0, w, h);
     
     // Subtle grid
-    ctx.strokeStyle = 'rgba(26, 26, 46, 0.04)';
+    ctx.strokeStyle = 'rgba(192, 220, 221, 0.08)';
     ctx.lineWidth = 0.5;
     for (let y = 0; y <= h; y += h / 4) {
       ctx.beginPath();
@@ -47,7 +47,7 @@ const SignalWave = ({ data = [], height = 120, width = '100%', color = '#c17f59'
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, color);
     grad.addColorStop(0.4, color);
-    grad.addColorStop(1, 'rgba(193, 127, 89, 0.05)');
+    grad.addColorStop(1, color + '15');
     
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;

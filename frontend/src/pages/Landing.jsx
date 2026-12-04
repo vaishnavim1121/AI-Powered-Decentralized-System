@@ -1,390 +1,199 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SignalWave from '../components/SignalWave';
+import NetworkField from '../components/NetworkField';
 import '../styles/tokens.css';
+import './Landing.css';
 
 const Landing = () => {
   const [threatData, setThreatData] = useState([]);
-  
+  const heroRef = useRef(null);
+
+  const handleHeroPointerMove = (event) => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bounds = heroRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    const hero = heroRef.current;
+    hero.style.setProperty('--copy-x', `${-x * 7}px`);
+    hero.style.setProperty('--copy-y', `${-y * 5}px`);
+    hero.style.setProperty('--card-x', `${x * 9}px`);
+    hero.style.setProperty('--card-y', `${y * 7}px`);
+  };
+
+  const resetHeroParallax = () => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    hero.style.removeProperty('--copy-x');
+    hero.style.removeProperty('--copy-y');
+    hero.style.removeProperty('--card-x');
+    hero.style.removeProperty('--card-y');
+  };
+
   useEffect(() => {
-    const generateData = () => {
-      const newData = Array.from({ length: 80 }, (_, i) => {
-        const base = Math.sin(i / 6) * 0.5 + 0.5;
-        const spike = Math.random() > 0.9 ? 0.8 + Math.random() * 0.2 : 0;
-        return Math.min(1, Math.max(0, base + spike));
-      });
-      setThreatData(newData);
-    };
-    
-    generateData();
+    const generateData = () => Array.from({ length: 80 }, (_, i) => {
+      const base = Math.sin(i / 6) * 0.5 + 0.5;
+      const spike = Math.random() > 0.9 ? 0.8 + Math.random() * 0.2 : 0;
+      return Math.min(1, Math.max(0, base + spike));
+    });
+
+    setThreatData(generateData());
     const interval = setInterval(() => {
-      setThreatData(prev => {
-        const newPoint = 0.3 + Math.random() * 0.7;
-        return [...prev.slice(1), newPoint];
-      });
+      setThreatData((previous) => [...previous.slice(1), 0.3 + Math.random() * 0.7]);
     }, 3000);
-    
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f5f0eb', width: '100%' }}>
-      {/* Navigation */}
-      <nav style={{
-        padding: '24px 48px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        borderBottom: '1px solid #e8e0d8',
-        background: 'rgba(245, 240, 235, 0.95)',
-        backdropFilter: 'blur(8px)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 100
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: '22px',
-            color: '#1a1a2e'
-          }}>ADCTIN</span>
-          <span style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            color: '#c17f59',
-            background: '#e8e0d8',
-            padding: '2px 10px',
-            borderRadius: '12px',
-            letterSpacing: '0.5px'
-          }}>v1.0</span>
-        </div>
-        <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-          <Link to="/about" style={{
-            color: '#2d2a24',
-            fontSize: '14px',
-            fontWeight: '500',
-            transition: 'color 0.2s'
-          }} onMouseEnter={e => e.target.style.color = '#c17f59'} onMouseLeave={e => e.target.style.color = '#2d2a24'}>
-            About
-          </Link>
-          <Link to="/login" style={{
-            color: '#2d2a24',
-            fontSize: '14px',
-            fontWeight: '500',
-            transition: 'color 0.2s'
-          }} onMouseEnter={e => e.target.style.color = '#c17f59'} onMouseLeave={e => e.target.style.color = '#2d2a24'}>
-            Sign In
-          </Link>
-          
-          {/* DOWNLOAD EXTENSION BUTTON */}
-          <a href="/adctin-extension.zip" download style={{
-            color: '#3a7d5a',
-            fontSize: '14px',
-            fontWeight: '600',
-            textDecoration: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            transition: 'color 0.2s'
-          }} onMouseEnter={e => e.target.style.color = '#2d6347'} onMouseLeave={e => e.target.style.color = '#3a7d5a'}>
-            ⬇️ Extension
-          </a>
+    <div className="landing-page">
+      <header className="site-header">
+        <Link to="/" className="brand-lockup" aria-label="ADCTIN home">
+          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <span className="brand-name">ADCTIN</span>
+          <span className="brand-version">NETWORK / 01</span>
+        </Link>
+        <nav className="site-nav" aria-label="Main navigation">
+          <Link to="/about">The network</Link>
+          <a href="#how-it-works">How it works</a>
+          <a href="/adctin-extension.zip" download className="nav-extension">Get extension <span aria-hidden="true">↗</span></a>
+          <Link to="/login" className="nav-signin">Sign in <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </header>
 
-          <Link to="/login" style={{
-            background: '#1a1a2e',
-            color: '#f5f0eb',
-            padding: '10px 24px',
-            borderRadius: '6px',
-            fontSize: '14px',
-            fontWeight: '500',
-            transition: 'background 0.2s'
-          }} onMouseEnter={e => e.target.style.background = '#2d2a40'} onMouseLeave={e => e.target.style.background = '#1a1a2e'}>
-            Get Started
-          </Link>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section style={{
-        padding: '80px 48px 60px',
-        maxWidth: '1200px',
-        margin: '0 auto',
-        width: '100%'
-      }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '60px',
-          alignItems: 'center'
-        }}>
-          <div>
+      <main>
+        <section
+          className="hero-section"
+          ref={heroRef}
+          onPointerMove={handleHeroPointerMove}
+          onPointerLeave={resetHeroParallax}
+        >
+          <NetworkField />
+          <div className="hero-copy">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              className="eyebrow"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
             >
-              <span style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '12px',
-                color: '#c17f59',
-                textTransform: 'uppercase',
-                letterSpacing: '2px',
-                background: '#e8e0d8',
-                padding: '4px 14px',
-                borderRadius: '20px',
-                display: 'inline-block',
-                marginBottom: '16px'
-              }}>
-                Threat Intelligence Network
-              </span>
+              <span className="status-dot" /> COLLECTIVE DEFENSE, IN REAL TIME
             </motion.div>
-            
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '52px',
-                color: '#1a1a2e',
-                lineHeight: 1.1,
-                marginBottom: '20px'
-              }}
+              transition={{ duration: 0.65, delay: 0.08 }}
             >
-              AI-Powered<br />
-              <span style={{ color: '#c17f59' }}>Decentralized</span><br />
-              Threat Defense
+              The signal is<br />
+              <span>stronger together.</span>
             </motion.h1>
-            
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              className="hero-description"
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              style={{
-                fontSize: '18px',
-                color: '#6b6560',
-                lineHeight: 1.7,
-                marginBottom: '32px',
-                maxWidth: '480px'
-              }}
+              transition={{ duration: 0.55, delay: 0.18 }}
             >
-              Real-time threat detection powered by AI, secured by blockchain.
-              Share and validate threat intelligence across a decentralized network.
+              A shared intelligence network for the threats none of us should face alone.
+              AI finds the signal. Blockchain keeps the record.
             </motion.p>
-            
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              className="hero-actions"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '16px' }}
+              transition={{ duration: 0.5, delay: 0.28 }}
             >
-              <Link to="/login" style={{
-                background: '#1a1a2e',
-                color: '#f5f0eb',
-                padding: '14px 36px',
-                borderRadius: '6px',
-                fontSize: '16px',
-                fontWeight: '600',
-                transition: 'background 0.2s'
-              }} onMouseEnter={e => e.target.style.background = '#2d2a40'} onMouseLeave={e => e.target.style.background = '#1a1a2e'}>
-                Submit a Threat
-              </Link>
-              <Link to="/about" style={{
-                border: '2px solid #e8e0d8',
-                color: '#2d2a24',
-                padding: '12px 34px',
-                borderRadius: '6px',
-                fontSize: '16px',
-                fontWeight: '500',
-                transition: 'border-color 0.2s'
-              }} onMouseEnter={e => e.target.style.borderColor = '#c17f59'} onMouseLeave={e => e.target.style.borderColor = '#e8e0d8'}>
-                Learn How It Works
-              </Link>
+              <Link to="/login" className="button-primary">Enter the network <span aria-hidden="true">↗</span></Link>
+              <Link to="/about" className="button-secondary">Explore the system <span aria-hidden="true">→</span></Link>
             </motion.div>
-            
-            {/* DOWNLOAD EXTENSION CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              <a href="/adctin-extension.zip" download style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#e4f5ed',
-                color: '#3a7d5a',
-                padding: '10px 20px',
-                borderRadius: '6px',
-                fontSize: '14px',
-                fontWeight: '600',
-                textDecoration: 'none',
-                transition: 'background 0.2s'
-              }} onMouseEnter={e => e.target.style.background = '#d0eadc'} onMouseLeave={e => e.target.style.background = '#e4f5ed'}>
-                ⬇️ Download Chrome Extension
-              </a>
-              <p style={{ fontSize: '11px', color: '#6b6560', marginTop: '8px' }}>
-                * Load unpacked via <code>chrome://extensions</code>
-              </p>
-            </motion.div>
-
+            <div className="hero-note"><span>01</span> BUILT FOR A MORE CONNECTED DEFENSE</div>
           </div>
-          
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            style={{
-              background: 'white',
-              padding: '32px',
-              borderRadius: '16px',
-              boxShadow: '0 8px 40px rgba(26, 26, 46, 0.06)',
-              border: '1px solid #e8e0d8'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#6b6560', letterSpacing: '0.5px' }}>
-                LIVE THREAT SIGNAL
-              </span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#c17f59' }}>
-                ● ACTIVE
-              </span>
-            </div>
-            <SignalWave data={threatData} height={160} color="#c17f59" />
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginTop: '12px',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '10px',
-              color: '#6b6560'
-            }}>
-              <span>Confidence Score</span>
-              <span>{threatData.length > 0 ? `${Math.round(threatData[threatData.length - 1] * 100)}%` : '0%'}</span>
-            </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr',
-              gap: '12px',
-              marginTop: '20px',
-              paddingTop: '20px',
-              borderTop: '1px solid #f0ece7'
-            }}>
-              <div>
-                <div style={{ fontSize: '11px', color: '#6b6560' }}>Threats Detected</div>
-                <div style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', color: '#1a1a2e' }}>1,247</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', color: '#6b6560' }}>Malicious</div>
-                <div style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', color: '#d45c4c' }}>89%</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', color: '#6b6560' }}>Network Nodes</div>
-                <div style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', color: '#1a1a2e' }}>256</div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* How It Works Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        style={{
-          padding: '80px 48px',
-          maxWidth: '1200px',
-          margin: '0 auto',
-          borderTop: '1px solid #e8e0d8',
-          width: '100%'
-        }}
-      >
-        <h2 style={{
-          fontFamily: 'var(--font-heading)',
-          fontSize: '36px',
-          color: '#1a1a2e',
-          textAlign: 'center',
-          marginBottom: '12px'
-        }}>
-          How It Works
-        </h2>
-        <p style={{
-          fontSize: '18px',
-          color: '#6b6560',
-          textAlign: 'center',
-          maxWidth: '560px',
-          margin: '0 auto 48px'
-        }}>
-          Three layers of intelligent defense working together
-        </p>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: '32px'
-        }}>
-          {[
-            {
-              number: '01',
-              title: 'AI Detection',
-              description: 'Machine learning models analyze threat patterns with 95% accuracy, identifying malicious activity in real-time.',
-              icon: '🧠'
-            },
-            {
-              number: '02',
-              title: 'Blockchain Storage',
-              description: 'Immutable ledger secures threat intelligence across decentralized nodes, ensuring data integrity and trust.',
-              icon: '⛓️'
-            },
-            {
-              number: '03',
-              title: 'Real-time Alerts',
-              description: 'Instant notifications when threats are detected and verified, enabling rapid response to emerging attacks.',
-              icon: '⚡'
-            }
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              viewport={{ once: true }}
-              style={{
-                background: 'white',
-                padding: '32px',
-                borderRadius: '12px',
-                border: '1px solid #e8e0d8',
-                textAlign: 'center'
-              }}
+          <div className="signal-card-depth">
+            <motion.aside
+              className="signal-card glass-panel"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.25 }}
+              aria-label="Live threat signal"
             >
-              <div style={{ fontSize: '36px', marginBottom: '12px' }}>{item.icon}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#c17f59', marginBottom: '8px' }}>
-                {item.number}
+              <div className="signal-card-top">
+                <div>
+                  <span className="micro-label">NETWORK PULSE</span>
+                  <h2>Threat signal</h2>
+                </div>
+                <span className="live-tag"><i /> LIVE</span>
               </div>
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '20px', color: '#1a1a2e', marginBottom: '8px' }}>
-                {item.title}
-              </h3>
-              <p style={{ color: '#6b6560', fontSize: '14px', lineHeight: 1.6 }}>
-                {item.description}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
+              <div className="signal-chart"><SignalWave data={threatData} height={138} color="#a6f2d2" /></div>
+              <div className="signal-readout">
+                <span>DETECTION CONFIDENCE</span>
+                <strong>{threatData.length ? `${Math.round(threatData[threatData.length - 1] * 100)}%` : '—'}</strong>
+              </div>
+              <div className="signal-divider" />
+              <div className="signal-metrics">
+                <div><span>Signals analyzed</span><strong>1,247</strong></div>
+                <div><span>Malicious</span><strong className="metric-alert">89%</strong></div>
+                <div><span>Network nodes</span><strong>256</strong></div>
+              </div>
+              <div className="signal-footer"><span>●</span> DECENTRALIZED NETWORK <span className="signal-footer-right">SYNCED JUST NOW</span></div>
+            </motion.aside>
+          </div>
 
-      {/* Footer */}
-      <footer style={{
-        padding: '32px 48px',
-        borderTop: '1px solid #e8e0d8',
-        textAlign: 'center',
-        color: '#6b6560',
-        fontSize: '14px',
-        background: 'white'
-      }}>
-        <p>© 2025 ADCTIN — AI-Powered Decentralized Cyber Threat Intelligence Network</p>
+          <div className="hero-coordinate" aria-hidden="true">45° 31' N<br />122° 40' W</div>
+          <div className="scroll-cue"><span /> SCROLL TO EXPLORE</div>
+        </section>
+
+        <section className="proof-strip" aria-label="Platform capabilities">
+          <span>ONE NETWORK, THREE LAYERS</span>
+          <div><i>01</i> AI threat detection</div>
+          <div><i>02</i> Blockchain verification</div>
+          <div><i>03</i> Collective intelligence</div>
+        </section>
+
+        <section className="how-section" id="how-it-works">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow"><span className="status-dot" /> THE ADCTIN METHOD</span>
+              <h2>From first signal<br />to shared defense.</h2>
+            </div>
+            <p>Every contribution makes the network more aware. Every verified signal makes the next response faster.</p>
+          </div>
+          <div className="steps-grid">
+            {[
+              { number: '01', title: 'Detect the signal', description: 'Machine learning analyzes URLs, file hashes, and activity patterns to surface emerging threats.', icon: '⌁', tag: 'AI ANALYSIS' },
+              { number: '02', title: 'Verify together', description: 'Threat intelligence is recorded on an immutable ledger, building a transparent source of truth.', icon: '⟡', tag: 'ON-CHAIN TRUST' },
+              { number: '03', title: 'Defend as one', description: 'Verified intelligence travels across the network so teams can act before a threat spreads.', icon: '↗', tag: 'SHARED RESPONSE' }
+            ].map((step, index) => (
+              <motion.article
+                className="step-card glass-panel"
+                key={step.number}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                viewport={{ once: true, amount: 0.25 }}
+              >
+                <div className="step-card-top"><span>{step.number} / 03</span><span className="step-icon">{step.icon}</span></div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+                <span className="step-tag">{step.tag}</span>
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        <section className="closing-section">
+          <div className="closing-orbit" aria-hidden="true"><span /><span /><span /></div>
+          <span className="eyebrow"><span className="status-dot" /> THE NETWORK IS OPEN</span>
+          <h2>Better intelligence.<br /><span>Shared by design.</span></h2>
+          <p>Join a growing community turning individual observations into collective defense.</p>
+          <Link to="/login" className="button-primary">Join the network <span aria-hidden="true">↗</span></Link>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <Link to="/" className="brand-lockup"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span className="brand-name">ADCTIN</span></Link>
+        <span>AI-POWERED DECENTRALIZED CYBER THREAT INTELLIGENCE NETWORK</span>
+        <Link to="/about">ABOUT THE NETWORK <span aria-hidden="true">↗</span></Link>
       </footer>
     </div>
   );

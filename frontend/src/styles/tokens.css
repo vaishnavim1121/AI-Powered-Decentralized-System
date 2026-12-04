@@ -1,30 +1,30 @@
 :root {
   /* Base surfaces — muted stone, not stark cream */
-  --bg-page: #EEEAE1;
-  --bg-panel: #F7F5EF;
-  --bg-ink: #201B33;
-  --bg-ink-raised: #2A2444;
+  --bg-page: #081218;
+  --bg-panel: #102027;
+  --bg-ink: #081218;
+  --bg-ink-raised: #12252b;
 
   /* Text */
-  --text-primary: #1A1626;
-  --text-secondary: #6B6458;
-  --text-on-ink: #EDE9F5;
-  --text-on-ink-muted: #A69FC2;
+  --text-primary: #eaf1ed;
+  --text-secondary: #9aadb2;
+  --text-on-ink: #eaf1ed;
+  --text-on-ink-muted: #9aadb2;
 
   /* Signal accents */
-  --signal-alert: #B23A2E;   /* rust-red, not orange terracotta */
-  --signal-alert-bg: #F3DFDA;
-  --signal-verified: #1F6F5C; /* deep teal-green */
-  --signal-verified-bg: #DCEAE5;
-  --signal-line: #8B8272;    /* neutral waveform baseline */
+  --signal-alert: #ff897c;
+  --signal-alert-bg: rgba(255, 137, 124, .12);
+  --signal-verified: #a6f2d2;
+  --signal-verified-bg: rgba(166, 242, 210, .12);
+  --signal-line: #a6f2d2;
 
   /* Borders */
-  --border: #DCD6C8;
-  --border-ink: #3A335A;
+  --border: rgba(192, 220, 221, .14);
+  --border-ink: rgba(192, 220, 221, .2);
 
   /* Type */
-  --font-display: 'Fraunces', Georgia, serif; /* only for the wordmark + one hero moment */
-  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', 'SF Mono', monospace; /* data readouts */
 
   /* Radius + spacing */
@@ -48,6 +48,15 @@ body {
   font-family: var(--font-sans);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid #a6f2d2;
+  outline-offset: 3px;
 }
 
 .mono-num {
